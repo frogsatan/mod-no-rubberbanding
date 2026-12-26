@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>No Rubberbanding &amp; Catchup — Settings</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --fg: #f4f6fb;
+      --muted: #9aa3b2;
+      --card: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: transparent;
+      color: var(--fg);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+    }
+    .row label { flex: 1; }
+    .hint { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Protection Controls</h2>
+    <div class="row">
+      <label for="enabled">
+        Mod Enabled
+        <span class="hint">Master switch for all anti-rubberbanding and anti-catchup protections.</span>
+      </label>
+      <input id="enabled" type="checkbox" checked />
+    </div>
+    <div class="row">
+      <label for="disable_speed_boost">
+        Disable Catchup Speed Boost (Rubberbanding)
+        <span class="hint">Clears global race rubberbanding, resets AI cheat-power torque multipliers &amp; top-speed boosts, and prevents AI from exceeding stock handling speed. Never nerfs your own car.</span>
+      </label>
+      <input id="disable_speed_boost" type="checkbox" checked />
+    </div>
+    <div class="row">
+      <label for="disable_teleports">
+        Disable Catchup Teleports
+        <span class="hint">Removes AI stuck-check warps and reverts sudden mid-chase/mid-race catchup teleports toward the player while preserving spawns, cutscenes, and fast travel.</span>
+      </label>
+      <input id="disable_teleports" type="checkbox" checked />
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Active Scopes</h2>
+    <div class="row">
+      <label for="scope_police">
+        Police Chases
+        <span class="hint">Applies to law enforcement vehicles pursuing the player.</span>
+      </label>
+      <input id="scope_police" type="checkbox" checked />
+    </div>
+    <div class="row">
+      <label for="scope_races_missions">
+        Races &amp; Missions
+        <span class="hint">Applies to race opponents, mission vehicles, and global race rubberbanding.</span>
+      </label>
+      <input id="scope_races_missions" type="checkbox" checked />
+    </div>
+    <div class="row">
+      <label for="scope_other_pursuers">
+        Other AI Pursuers
+        <span class="hint">Applies to hostile AI drivers in combat with the player or using cheat-power boosts. Normal ambient traffic is never touched.</span>
+      </label>
+      <input id="scope_other_pursuers" type="checkbox" checked />
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Diagnostics</h2>
+    <div class="row">
+      <label for="debug_log">
+        Log Blocked Boosts &amp; Teleports
+        <span class="hint">Writes concise telemetry entries to viper_no_rubberbanding.log when rubberbanding or catchup warps are blocked.</span>
+      </label>
+      <input id="debug_log" type="checkbox" checked />
+    </div>
+    <div id="status" class="status">Loading settings...</div>
+  </div>
+
+  <script>
+    const KEYS = [
+      'enabled',
+      'disable_speed_boost',
+      'disable_teleports',
+      'scope_police',
+      'scope_races_missions',
+      'scope_other_pursuers',
+      'debug_log',
+    ];
+    let current = { mod: {} };
+    const statusEl = document.getElementById('status');
+
+    function applyToUi(parsed) {
+      current = parsed && typeof parsed === 'object' ? parsed : { mod: {} };
+      if (!current.mod || typeof current.mod !== 'object') current.mod = {};
+      for (const k of KEYS) {
+        const el = document.getElementById(k);
+        if (!el) continue;
+        const val = current.mod[k];
+        el.checked = val === undefined ? true : Boolean(val);
+      }
+      statusEl.textContent = 'Settings synced with viper_no_rubberbanding.toml.';
+    }
+
+    async function saveFromUi() {
+      if (!current.mod || typeof current.mod !== 'object') current.mod = {};
+      for (const k of KEYS) {
+        const el = document.getElementById(k);
+        if (el) current.mod[k] = el.checked;
+      }
+      try {
+        await window.viperMod.saveParsed(current);
+        statusEl.textContent = 'Saved.';
+      } catch (err) {
+        statusEl.textContent = 'Save failed: ' + err;
+      }
+    }
+
+    for (const k of KEYS) {
+      const el = document.getElementById(k);
+      if (el) el.addEventListener('change', saveFromUi);
+    }
+
+    if (window.viperMod) {
+      window.viperMod.getParsed().then(applyToUi).catch((e) => {
+        statusEl.textContent = 'Using defaults (' + e + ')';
+      });
+      if (typeof window.viperMod.onConfig === 'function') {
+        window.viperMod.onConfig(() => {
+          window.viperMod.getParsed().then(applyToUi).catch(() => {});
+        });
+      }
+    } else {
+      statusEl.textContent = 'Standalone preview mode.';
+    }
+  </script>
+</body>
+</html>

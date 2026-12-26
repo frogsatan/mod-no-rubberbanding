@@ -1,9 +1,7 @@
-# What the VIper marketplace needs to know about this mod. The version is the one in Cargo.toml.
-# Rename: `id` is the store id (the store's repository is viper-mods/mod-<id>), `dll` is what
-# cargo builds.
-id = "template"
-dll = "viper_mod_template.dll"
-name = "Mod Template"
-description = "Endless stamina on a hotkey (Ctrl+Shift+T, rebindable in Key Bindings), remembered between sessions. The starting point for new VIper mods."
+id = "no-rubberbanding"
+dll = "viper_no_rubberbanding.dll"
+ui = "viper_no_rubberbanding.ui.html"
+name = "No Rubberbanding & Catchup"
+description = "Stops GTA VI AI vehicle rubberbanding, artificial catchup speed/cheat-power boosts, and mid-chase or mid-race catchup teleports. Independently configurable for Police Chases, Races & Missions, and Other AI Pursuers, with separate toggles for Catchup Speed Boosts and Catchup Teleports, safe cutscene/spawn/player guards, live in-game telemetry counters, TOML config, and custom Launcher UI."
 license = "GPL-3.0-or-later"
 abi = 2
