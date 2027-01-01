@@ -1,0 +1,16 @@
+name: My build
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: viper_no_rubberbanding
+          path: |
+            target/x86_64-pc-windows-msvc/release/viper_no_rubberbanding.dll
+            viper_no_rubberbanding.ui.html
