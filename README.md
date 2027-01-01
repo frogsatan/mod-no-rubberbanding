@@ -20,6 +20,7 @@ Stops GTA VI's artificial AI vehicle rubberbanding, catchup speed boosts, and mi
 - **Full Configuration**:
   - Standardized VIper Mod Menu (auto-assigned in **Key Bindings**), optional rebindable `toggle` hotkey, persistent TOML settings, and custom dark-theme Launcher HTML UI (`viper_no_rubberbanding.ui.html`).
 
+
 ## Building
 ```sh
 cargo test --target $(rustc -vV | sed -n 's/^host: //p')
